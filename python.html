@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Python Emulator</title>
+</head>
+<body>
+  <h2>Python Emulator</h2>
+  <textarea id="code" rows="40" cols="150">
+  </textarea>
+  <br>
+  <button onclick="runPython()">Run</button>
+  <pre id="output"></pre>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.0/full/pyodide.js"></script>
+  <script>
+    let pyodide;
+
+    async function init() {
+      pyodide = await loadPyodide();
+
+      // Redirect Python's print() to the output element
+      pyodide.runPython(`
+        import sys
+        import io
+        import numpy as np
+        import pandas as pd
+        sys.stdout = io.StringIO()
+      `);
+
+      document.getElementById("output").textContent = "Pyodide ready!";
+    }
+
+    async function runPython() {
+      const code = document.getElementById("code").value;
+      const output = document.getElementById("output");
+
+      try {
+        // Reset stdout before each run
+        pyodide.runPython(`sys.stdout = io.StringIO()`);
+
+        await pyodide.runPythonAsync(code);
+
+        // Retrieve results
+        const stdout = pyodide.runPython(`sys.stdout.getvalue()`);
+        output.textContent = stdout || "(no output)";
+      } catch (err) {
+        output.textContent = "Error: " + err.message;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
